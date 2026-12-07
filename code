@@ -1,0 +1,66 @@
+# 1. Imports
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.set_theme(style="whitegrid")
+%matplotlib inline
+# 1. Imports
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.set_theme(style="whitegrid")
+%matplotlib inline
+# 2. Load data (change the file name)
+df = pd.read_csv("your_dataset.csv")
+df.head()
+  # 3. Overview
+print("Rows, columns:", df.shape)
+df.info()
+df.describe(include="all").T
+  # 4. Missing values and duplicates
+missing = df.isnull().sum()
+print(missing[missing > 0].sort_values(ascending=False))
+
+print("Duplicate rows:", df.duplicated().sum())
+df = df.drop_duplicates()
+  # 5. Split columns by type
+num_cols = df.select_dtypes(include="number").columns.tolist()
+cat_cols = df.select_dtypes(exclude="number").columns.tolist()
+print("Numeric:", num_cols)
+print("Categorical:", cat_cols)
+  # 6. Distributions of numeric columns
+df[num_cols].hist(bins=30, figsize=(14, 10), edgecolor="black")
+plt.tight_layout()
+plt.show()
+# 7. Counts for categorical columns
+for col in cat_cols:
+    if df[col].nunique() <= 20:
+        df[col].value_counts().plot(kind="bar", title=f"Counts of {col}", figsize=(8, 4))
+        plt.xticks(rotation=45, ha="right")
+        plt.tight_layout()
+        plt.show()
+  # 7. Counts for categorical columns
+for col in cat_cols:
+    if df[col].nunique() <= 20:
+        df[col].value_counts().plot(kind="bar", title=f"Counts of {col}", figsize=(8, 4))
+        plt.xticks(rotation=45, ha="right")
+        plt.tight_layout()
+        plt.show()
+  # 8. Correlation heatmap
+plt.figure(figsize=(10, 8))
+sns.heatmap(df[num_cols].corr(), annot=True, fmt=".2f", cmap="coolwarm", center=0)
+plt.title("Correlation Heatmap")
+plt.show()
+# 9. Compare a numeric column across categories
+cat, num = cat_cols[0], num_cols[0]   # change these to the columns you care about
+print(df.groupby(cat)[num].agg(["count", "mean", "median", "std"]).round(2))
+
+sns.boxplot(data=df, x=cat, y=num)
+plt.xticks(rotation=45, ha="right")
+plt.show()
+# 10. Save cleaned data
+df.to_csv("cleaned_dataset.csv", index=False)
